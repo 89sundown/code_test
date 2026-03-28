@@ -1,6 +1,7 @@
 # uv
 .venv/
 .local_only/
+.pytest_cache/
 
 # Python
 __pycache__/
