@@ -19,9 +19,16 @@ class RDAPRecord:
         self.sDNS = sDNS
         self.roles = roles
 
-def process_stream(input): 
-    for line in input:
-        print(line, end="")
+def process_stream(input_stream): 
+    for line in input_stream:
+
+        if not line.strip():
+            continue
+
+        record_dict = json.loads(line)
+        
+        print("Data Type:", type(record_dict))     
+
 
 if __name__ == "__main__":
     final_output = process_stream(sys.stdin)
