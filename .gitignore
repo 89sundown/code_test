@@ -1,5 +1,6 @@
 # uv
 .venv/
+.local_only/
 
 # Python
 __pycache__/
