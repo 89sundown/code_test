@@ -8,3 +8,12 @@ https://docs.python.org/3/library/json.html#json.loads
 
 view the output of your main loop
 `uv run pytest -s -k "test_view_output" test_json_parse.py`
+
+### questions 
+
+Shuld the last .com be capitalized? 
+
+   "rel":[
+      "https://rdap.squarespace.domains/domain/LIOTTACONSULTING.COM",
+      "https://rdap.squarespace.domains/domain/LIOTTACONSULTING.COM"
+   ],
