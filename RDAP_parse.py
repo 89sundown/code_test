@@ -135,7 +135,7 @@ class EntityParser:
 
                             if prop_name == "email" or prop_name == "tel":
 
-                                if role_string not in roles_dict:
+                                if role_string and role_string not in roles_dict:
                                     roles_dict[role_string] = {}
 
                                 if prop_name not in roles_dict[role_string]:
