@@ -3,7 +3,6 @@
 import sys
 import json
 from dateutil import parser
-from datetime import datetime
 
 
 class RDAPRecord:
@@ -62,41 +61,30 @@ class RDAPRecord:
         return json_as_object.get("link", "")
 
     @staticmethod
-    def _extracted_events_reg(json_as_object: dict) -> list:
+    def _extract_all_events(json_as_object: dict) -> dict:
+        events_dict = {
+            "reg": [],
+            "chng": [],
+            "exp": [],
+            "upd": []
+        }
         for event in json_as_object.get("events", []):
-            if "registration" in event.get("eventAction", ""):
-                raw_date = event.get("eventDate", "")
-                if raw_date:
-                    return [raw_date]
-        return []
-
-    @staticmethod
-    def _extracted_events_exp(json_as_object: dict) -> list:
-        raw_date = []
-        for event in json_as_object.get("events", []):
-            if "expiration" in event.get("eventAction", ""):
-                raw_date = event.get("eventDate", "")
-                if raw_date:
-                    return [raw_date]
-        return []
-
-    @staticmethod
-    def _extracted_events_chng(json_as_object: dict) -> list:
-        for event in json_as_object.get("events", []):
-            if "last changed" in event.get("eventAction", ""):
-                raw_date = event.get("eventDate", "")
-                if raw_date:
-                    return [raw_date]
-        return []
-
-    @staticmethod
-    def _extracted_events_upd(json_as_object: dict) -> list:
-        for event in json_as_object.get("events", []):
-            if "last update" in event.get("eventAction", ""):
-                raw_date = event.get("eventDate", "")
-                if raw_date:
-                    return [raw_date]
-        return []
+            action = event.get("eventAction", "")
+            raw_date = event.get("eventDate", "")
+            
+            if not raw_date:
+                continue
+                
+            if "registration" in action:
+                events_dict["reg"].append(raw_date)
+            elif "last changed" in action:
+                events_dict["chng"].append(raw_date)
+            elif "expiration" in action:
+                events_dict["exp"].append(raw_date)
+            elif "last update" in action:
+                events_dict["upd"].append(raw_date)
+                
+        return events_dict
     
     @staticmethod
     def _extracted_events_ns(json_as_object: dict) -> list:
@@ -137,20 +125,26 @@ class RDAPRecord:
         extracted_dom = cls._extracted_dom(rawdct)
         extracted_date = cls._extracted_date(rawdct)
         extracted_src = cls._extracted_src(rawdct)
-        extracted_reg = cls._extracted_events_reg(rawdct)
-        extracted_exp = cls._extracted_events_exp(rawdct)
-        extracted_chng = cls._extracted_events_chng(rawdct)
-        extracted_upd = cls._extracted_events_upd(rawdct)
+        all_events = cls._extract_all_events(rawdct)
+        
+        extracted_ns = cls._extracted_events_ns(rawdct)
+        extracted_rel = cls._extracted_rel(rawdct)
+        extracted_status = cls._extracted_status(rawdct)
+        extracted_sdns = cls._extracted_sDNS(rawdct)
 
         return cls(
             found=extracted_found,
             dom=extracted_dom,
             date=extracted_date,
             src=extracted_src,
-            reg=extracted_reg,
-            exp=extracted_exp,
-            chng=extracted_chng,
-            upd=extracted_upd,
+            reg=all_events["reg"],
+            exp=all_events["exp"],
+            chng=all_events["chng"],
+            upd=all_events["upd"],
+            ns=extracted_ns,
+            rel=extracted_rel,
+            status=extracted_status,
+            sDNS=extracted_sdns
         )
 
 
