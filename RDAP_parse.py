@@ -1,10 +1,10 @@
 import sys
 import json
 from dateutil import parser
-import time
+
 
 class RDAPEnvelope:
-    def __init__(self, raw_json_line: dict)-> None:
+    def __init__(self, raw_json_line: dict) -> None:
 
         self.rdap_payload = raw_json_line.get("rdap", {})
         self.has_rdap = bool(self.rdap_payload)
@@ -30,7 +30,7 @@ class DomainParser:
 
         if not self.is_domain:
             self.sDNS = False
-            self.events = {}  
+            self.events = {}
             self.status = []
             self.rel = []
             return
@@ -45,8 +45,8 @@ class DomainParser:
         secure_dns = rdap_dict.get("secureDNS", {})
         return secure_dns.get("delegationSigned", False)
 
-    def _parse_events(self, rdap_dict: dict)-> dict[str, list[str]]:
-        events_dict = {}  
+    def _parse_events(self, rdap_dict: dict) -> dict[str, list[str]]:
+        events_dict = {}
         for event in rdap_dict.get("events", []):
             action = event.get("eventAction", "")
             raw_date = event.get("eventDate", "")
@@ -58,17 +58,17 @@ class DomainParser:
                 if "reg" not in events_dict:
                     events_dict["reg"] = []
                 events_dict["reg"].append(raw_date)
-                
+
             elif "last changed" in action:
                 if "chng" not in events_dict:
                     events_dict["chng"] = []
                 events_dict["chng"].append(raw_date)
-                
+
             elif "expiration" in action:
                 if "exp" not in events_dict:
                     events_dict["exp"] = []
                 events_dict["exp"].append(raw_date)
-                
+
             elif "last update" in action:
                 if "upd" not in events_dict:
                     events_dict["upd"] = []
@@ -91,7 +91,7 @@ class DomainParser:
     def _parse_status(self, rdap_dict: dict) -> list:
         return rdap_dict.get("status", [])
 
-    
+
 class NameserverParser:
     def __init__(self, rdap_dict: dict) -> None:
         self.nameservers = self._parse_nameservers(rdap_dict)
@@ -106,6 +106,7 @@ class NameserverParser:
                 nameServers.append(ldh_name.lower())
 
         return nameServers
+
 
 class EntityParser:
     def __init__(self, rdap_dict: dict) -> None:
@@ -125,24 +126,22 @@ class EntityParser:
                 if len(vcardArray[1]) > 2:
                     if role_string not in roles_dict:
                         roles_dict[role_string] = {}
-                    
 
                     for prop in vcardArray[1][2:]:
-                        
+
                         if len(prop) >= 4:
-                            prop_name = prop[0]   
-                            prop_value = prop[3] 
+                            prop_name = prop[0]
+                            prop_value = prop[3]
 
                             if prop_name == "email" or prop_name == "tel":
-                                
+
                                 if role_string not in roles_dict:
                                     roles_dict[role_string] = {}
-                                
+
                                 if prop_name not in roles_dict[role_string]:
                                     roles_dict[role_string][prop_name] = []
-                                
-                                roles_dict[role_string][prop_name].append(prop_value)
 
+                                roles_dict[role_string][prop_name].append(prop_value)
 
             nested_ent = entity.get("entities", [])
             stack.extend(nested_ent)
@@ -154,29 +153,29 @@ def main():
         line = line.strip()
         if not line:
             continue
-        
+
         try:
             raw_json_line = json.loads(line)
             rdap_envelope = RDAPEnvelope(raw_json_line)
-    
+
             final_dict = {
                 "found": rdap_envelope.has_rdap,
                 "dom": rdap_envelope.dom,
                 "date": rdap_envelope.date,
                 "src": rdap_envelope.src,
             }
-            
+
             if not rdap_envelope.is_success or not rdap_envelope.has_rdap:
-                print(json.dumps(final_dict, separators=(',', ':')))
+                print(json.dumps(final_dict, separators=(",", ":")))
                 continue
 
             rdap_payload = rdap_envelope.rdap_payload
             domain_parser = DomainParser(rdap_payload)
             ns_parser = NameserverParser(rdap_payload)
             entity_parser = EntityParser(rdap_payload)
-            
+
             final_dict.update(domain_parser.events)
-            
+
             final_dict["ns"] = ns_parser.nameservers
             final_dict["rel"] = domain_parser.rel
             final_dict["status"] = domain_parser.status
@@ -185,13 +184,14 @@ def main():
 
             if not final_dict["rel"]:
                 del final_dict["rel"]
-    
-            print(json.dumps(final_dict, separators=(',', ':')))
-        
+
+            print(json.dumps(final_dict, separators=(",", ":")))
+
         except json.JSONDecodeError as e:
             print(f"JSONDecodeError: {e}", file=sys.stderr)
         except Exception as e:
             print(f"Processing Error: {e}", file=sys.stderr)
+
 
 if __name__ == "__main__":
     main()

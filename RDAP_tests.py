@@ -84,8 +84,6 @@ def test_rdap_envelope_empty_date():
     assert envelope.date == ""
 
 
-
-
 def test_entity_parser_interactive_debug():
     file_path = "test_jsonl.jsonl"
 
