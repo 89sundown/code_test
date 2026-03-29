@@ -198,10 +198,8 @@ def main():
 
         except json.JSONDecodeError as e:
             print(f"JSONDecodeError: {e}", file=sys.stderr)
-            continue
         except Exception as e:
             print(f"Processing Error: {e}", file=sys.stderr)
-            continue
 
 
 if __name__ == "__main__":
