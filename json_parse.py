@@ -119,6 +119,7 @@ class RDAPRecord:
         rdap_dict = json_as_object.get("rdap", {})
         if rdap_dict:
             return rdap_dict
+
         rdap_entities = rdap_dict.get("entities", [])
         entities = rdap_dict.get(rdap_entities[0]["entities"], [])
         return {}
