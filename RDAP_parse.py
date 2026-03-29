@@ -82,7 +82,11 @@ class DomainParser:
 
         for link in links_list:
             if link.get("rel") == "related":
+                val = link.get("value", "")
                 href = link.get("href", "")
+                
+                if val:
+                    relLinks.append(val)
                 if href:
                     relLinks.append(href)
 
