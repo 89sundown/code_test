@@ -1,17 +1,17 @@
 import sys
 import json
 from dateutil import parser
-
+import time
 
 class RDAPEnvelope:
     def __init__(self, raw_json_line: dict)-> None:
+
+        self.rdap_payload = raw_json_line.get("rdap", {})
+        self.has_rdap = bool(self.rdap_payload)
         self.dom = raw_json_line.get("key", "")
         self.src = raw_json_line.get("link", "")
         self.date = self._parse_date(raw_json_line)
         self.http_status = raw_json_line.get("status")
-        self.rdap_payload = raw_json_line.get("rdap", {})
-        self.has_rdap = bool(self.rdap_payload)
-
         self.is_success = self.http_status == 200
 
     def _parse_date(self, raw_json_line: dict) -> str:
@@ -41,6 +41,7 @@ class DomainParser:
         self.chng = events_data["chng"]
         self.exp = events_data["exp"]
         self.upd = events_data["upd"]
+        self.status = self._parse_status(rdap_dict)
 
         self.rel = self._parse_links(rdap_dict)
 
@@ -82,7 +83,11 @@ class DomainParser:
 
         return relLinks
 
-
+    def _parse_status(self, rdap_dict: dict) -> list:
+        rdap_dict = rdap_dict.get("rdap", {})
+        status = rdap_dict.get("status", [])
+        return status
+    
 class NameserverParser:
     def __init__(self, rdap_dict: dict) -> None:
         self.nameservers = self._parse_nameservers(rdap_dict)
@@ -134,15 +139,58 @@ class EntityParser:
         return roles_dict
 
 
+def main():
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        
+        try:
+            raw_json_line = json.loads(line)
+            rdap_envelope = RDAPEnvelope(raw_json_line)
+    
+            final_dict = {
+                "found": rdap_envelope.has_rdap,
+                "dom": rdap_envelope.dom,
+                "date": rdap_envelope.date,
+                "src": rdap_envelope.src,
+            }
             
+            if not rdap_envelope.is_success or not rdap_envelope.has_rdap:
+                print(json.dumps(final_dict))
+                continue
 
-  
+            rdap_payload = rdap_envelope.rdap_payload
+            domain_parser = DomainParser(rdap_payload)
+            ns_parser = NameserverParser(rdap_payload)
+            entity_parser = EntityParser(rdap_payload)
+            
+            
+            final_dict = {
+                "found": rdap_envelope.has_rdap,
+                "dom": rdap_envelope.dom,
+                "date": rdap_envelope.date,
+                "src": rdap_envelope.src,
+                "reg": domain_parser.reg,
+                "exp": domain_parser.exp,
+                "chng": domain_parser.chng,
+                "upd": domain_parser.upd,
+                "ns": ns_parser.nameservers,
+                "rel": domain_parser.rel,
+                "status": domain_parser.status,
+                "sDNS": domain_parser.sDNS,
+                "roles": entity_parser.roles
+            }
 
-
-
- 
+            if not final_dict["rel"]:
+                del final_dict["rel"]
+    
+            print(json.dumps(final_dict))
         
-        
+        except json.JSONDecodeError as e:
+            print(f"JSONDecodeError: {e}", file=sys.stderr)
+        except Exception as e:
+            print(f"Processing Error: {e}", file=sys.stderr)
 
-
-
+if __name__ == "__main__":
+    main()

@@ -1,6 +1,6 @@
 import json
 import os
-from json_parse_v2 import RDAPEnvelope, NameserverParser, DomainParser, EntityParser
+from RDAP_parse import RDAPEnvelope, NameserverParser, DomainParser, EntityParser
 
 
 def test_nameserver_parser_from_file():

@@ -1,0 +1,25 @@
+{
+    "found": true,
+    "dom": "liottaconsulting.com",
+    "date": "2026-03-24",
+    "src": "https://rdap.verisign.com/com/v1/domain/LIOTTACONSULTING.COM",
+    "reg": ["2014-08-31T17:44:10Z"],
+    "exp": ["2026-08-31T17:44:10Z"],
+    "chng": ["2025-08-16T20:39:39Z"],
+    "upd": ["2026-03-24T17:50:38Z"],
+    "ns": [
+        "ns-cloud-a1.googledomains.com",
+        "ns-cloud-a2.googledomains.com",
+        "ns-cloud-a3.googledomains.com",
+        "ns-cloud-a4.googledomains.com",
+    ],
+    "rel": ["https://rdap.squarespace.domains/domain/LIOTTACONSULTING.COM"],
+    "status": ["client delete prohibited", "client transfer prohibited"],
+    "sDNS": true,
+    "roles": {
+        "abuse": {
+            "tel": ["tel:+1.6466935324"],
+            "email": ["abuse-complaints@squarespace.com"],
+        }
+    },
+}
