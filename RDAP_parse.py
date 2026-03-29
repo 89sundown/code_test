@@ -1,3 +1,12 @@
+#!/usr/bin/env uv run
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#     "python-dateutil",
+# ]
+# ///
+
+
 import sys
 import json
 from dateutil import parser
