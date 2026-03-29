@@ -16,33 +16,64 @@ https://www.rfc-editor.org/rfc/rfc9083.html
 - roles -- an array of strings, each signifying the relationship an object would have with its closest containing object (see Section 10.2.4 for a list of values)
 - entities -- an array of entity objects as defined by this section
 
-
-### RFC7095 jCard The JSON Format for vCard
+### RFC7095 & RFC6350 jCard and vCard standard
 https://datatracker.ietf.org/doc/html/rfc7095
+https://www.rfc-editor.org/rfc/rfc6350.html
+
+
 
 ```python
 
+### THE FULL vCARD ARRAY
 [
   "vcard",
   [
-    # this is the properties array 
+    # [0]: property-name, [1]: parameters-dict, [2]: type-identifier, [3]: value(s)
+    
     ["version", {}, "text", "4.0"],
+    
+    # 1. FORMATTED NAME
     ["fn", {}, "text", "John Doe"],
-    ["gender", {}, "text", "M"],
-    ["email", { "type": "work" }, "text", "john.doe@example.com"],
-    ["categories", {}, "text", "computers", "cameras"]
+    
+    # 2. EMAIL ADDRESS
+    ["email", { "type": "work" }, "text", "abuse-complaints@squarespace.com"],
+    
+    # 3. TELEPHONE (VOICE vs FAX)
+    # The "type" parameter dictates what kind of phone number it is.
+    ["tel", { "type": "voice" }, "uri", "tel:+1.6466935324"],
+    ["tel", { "type": ["work", "fax"] }, "uri", "tel:+1.555.555.1234"],
+
+    # 4. DELIVERY ADDRESS
+    # The value at index [3] is ALWAYS a list of exactly 7 components.
+    # Format: [PO Box, Extended, Street, City, State/Region, Postal Code, Country]
+    ["adr", { "type": "work" }, "text", 
+      [
+        "",             # 0: Post Office Box
+        "Suite 901",    # 1: Extended Address (Suite/Apt)
+        "123 Maple Ave",# 2: Street Address
+        "Vancouver",    # 3: Locality (City)
+        "BC",           # 4: Region (State/Province)
+        "A1B 2C9",      # 5: Postal Code
+        "Canada"        # 6: Country
+      ]
+    ]
   ]
 ]
 
-### the template tel property
 
-[ "property-name", { "parameter-key": "parameter-value" }, "type-identifier", "value"               ]
-[ "tel",           { "type": "voice" },                    "uri",             "tel:+1.6466935324"   ]
+### THE TEMPLATE EXTRACTION PATTERNS
 
-### the email template property
+# Email Template
+[ "property-name", { "parameter-key": "parameter-val" }, "type-id", "value"                              ]
+[ "email",         { "type": "work" },                   "text",    "abuse-complaints@squarespace.com"   ]
 
-[ "property-name", { "parameter-key": "parameter-value" }, "type-identifier", "value"                              ]
-[ "email",         {},                                     "text",            "abuse-complaints@squarespace.com"   ]
+# Phone Template (Voice)
+[ "property-name", { "parameter-key": "parameter-val" }, "type-id", "value"                              ]
+[ "tel",           { "type": "voice" },                  "uri",     "tel:+1.6466935324"                  ]
+
+# Phone Template (Fax)
+[ "property-name", { "parameter-key": "parameter-val" }, "type-id", "value"                              ]
+[ "tel",           { "type": ["work", "fax"] },          "uri",     "tel:+1.555.555.1234"                ]
 
 ```
 
