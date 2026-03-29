@@ -38,7 +38,6 @@ class DomainParser:
         self.src = self._parse_src(rdap_dict)
         self.events = self._parse_events(rdap_dict)
         self.status = self._parse_status(rdap_dict)
-
         self.rel = self._parse_links(rdap_dict)
 
     def _parse_sDNS(self, rdap_dict: dict) -> bool:
@@ -84,7 +83,7 @@ class DomainParser:
             if link.get("rel") == "related":
                 val = link.get("value", "")
                 href = link.get("href", "")
-                
+
                 if val:
                     relLinks.append(val)
                 if href:

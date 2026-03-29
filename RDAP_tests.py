@@ -53,13 +53,13 @@ def test_domain_parser_src_extraction():
         "links": [
             {
                 "rel": "self",
-                "href": "https://rdap.verisign.com/com/v1/domain/LIOTTACONSULTING.COM"
+                "href": "https://rdap.verisign.com/com/v1/domain/LIOTTACONSULTING.COM",
             }
-        ]
+        ],
     }
-    
+
     parser = DomainParser(rdap_payload)
-    
+
     assert parser.src == "https://rdap.verisign.com/com/v1/domain/LIOTTACONSULTING.COM"
 
 
