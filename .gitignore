@@ -6,3 +6,11 @@
 # Python
 __pycache__/
 .ruff_cache/
+
+
+
+
+dist/ (Python build distribution directory)
+
+
+*.spec
