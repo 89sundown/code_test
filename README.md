@@ -10,12 +10,6 @@ https://docs.python.org/3/library/json.html#json.loads
   - `stack.extend(nested_ent)`
 
 
-### Test commands 
-
-view the output of your main loop
-`uv run pytest -s -k "test_view_output" test_json_parse.py`
-
-
 ### RFC9083 JSON Responses for RDAP
 https://www.rfc-editor.org/rfc/rfc9083.html+
 
