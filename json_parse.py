@@ -118,7 +118,17 @@ class RDAPRecord:
         rdap_dict = json_as_object.get("rdap", {})
         secure_dns = rdap_dict.get("secureDNS", {})
         return secure_dns.get("delegationSigned", False)
+    
+    @staticmethod
+    def _extracted_roles(json_as_object: dict) -> dict:
+        rdap_dict = json_as_object.get("rdap", {})
+        if rdap_dict:
+            return rdap_dict
+        rdap_entities = rdap_dict.get("entities", [])
+        entities = rdap_dict.get(rdap_entities[0]["entities"], [])
+        return {}
 
+    
     @classmethod
     def construct_jsonl(cls, rawdct: dict):
         extracted_found = cls._check_if_found(rawdct)
@@ -126,7 +136,6 @@ class RDAPRecord:
         extracted_date = cls._extracted_date(rawdct)
         extracted_src = cls._extracted_src(rawdct)
         all_events = cls._extract_all_events(rawdct)
-        
         extracted_ns = cls._extracted_events_ns(rawdct)
         extracted_rel = cls._extracted_rel(rawdct)
         extracted_status = cls._extracted_status(rawdct)
@@ -168,3 +177,4 @@ def process_stream(input_stream):
 
 if __name__ == "__main__":
     final_output = process_stream(sys.stdin)
+
