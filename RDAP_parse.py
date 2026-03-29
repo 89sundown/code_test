@@ -30,17 +30,13 @@ class DomainParser:
 
         if not self.is_domain:
             self.sDNS = False
-            self.reg, self.chng, self.exp, self.upd = [], [], [], []
+            self.events = {}  
+            self.status = []
             self.rel = []
             return
 
         self.sDNS = self._parse_sDNS(rdap_dict)
-        events_data = self._parse_events(rdap_dict)
-
-        self.reg = events_data["reg"]
-        self.chng = events_data["chng"]
-        self.exp = events_data["exp"]
-        self.upd = events_data["upd"]
+        self.events = self._parse_events(rdap_dict)
         self.status = self._parse_status(rdap_dict)
 
         self.rel = self._parse_links(rdap_dict)
@@ -50,9 +46,7 @@ class DomainParser:
         return secure_dns.get("delegationSigned", False)
 
     def _parse_events(self, rdap_dict: dict)-> dict[str, list[str]]:
-
-        events_dict = {"reg": [], "chng": [], "exp": [], "upd": []}
-
+        events_dict = {}  
         for event in rdap_dict.get("events", []):
             action = event.get("eventAction", "")
             raw_date = event.get("eventDate", "")
@@ -61,12 +55,23 @@ class DomainParser:
                 continue
 
             if "registration" in action:
+                if "reg" not in events_dict:
+                    events_dict["reg"] = []
                 events_dict["reg"].append(raw_date)
+                
             elif "last changed" in action:
+                if "chng" not in events_dict:
+                    events_dict["chng"] = []
                 events_dict["chng"].append(raw_date)
+                
             elif "expiration" in action:
+                if "exp" not in events_dict:
+                    events_dict["exp"] = []
                 events_dict["exp"].append(raw_date)
+                
             elif "last update" in action:
+                if "upd" not in events_dict:
+                    events_dict["upd"] = []
                 events_dict["upd"].append(raw_date)
 
         return events_dict
@@ -164,22 +169,13 @@ def main():
             ns_parser = NameserverParser(rdap_payload)
             entity_parser = EntityParser(rdap_payload)
             
+            final_dict.update(domain_parser.events)
             
-            final_dict = {
-                "found": rdap_envelope.has_rdap,
-                "dom": rdap_envelope.dom,
-                "date": rdap_envelope.date,
-                "src": rdap_envelope.src,
-                "reg": domain_parser.reg,
-                "exp": domain_parser.exp,
-                "chng": domain_parser.chng,
-                "upd": domain_parser.upd,
-                "ns": ns_parser.nameservers,
-                "rel": domain_parser.rel,
-                "status": domain_parser.status,
-                "sDNS": domain_parser.sDNS,
-                "roles": entity_parser.roles
-            }
+            final_dict["ns"] = ns_parser.nameservers
+            final_dict["rel"] = domain_parser.rel
+            final_dict["status"] = domain_parser.status
+            final_dict["sDNS"] = domain_parser.sDNS
+            final_dict["roles"] = entity_parser.roles
 
             if not final_dict["rel"]:
                 del final_dict["rel"]

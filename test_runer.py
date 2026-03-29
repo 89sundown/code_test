@@ -6,7 +6,7 @@ import os
 
 def test_rdap_parser():
     # 1. Find all input files in the 'challenge' folder that end in .jsonl (but NOT .expected.jsonl)
-    input_files = [f for f in glob.glob("challenge/*.jsonl") if not f.endswith(".expected.jsonl")]
+    input_files = [f for f in glob.glob("*.jsonl") if not f.endswith(".expected.jsonl")]
     
     if not input_files:
         print("No input files found in the 'challenge' folder.")
