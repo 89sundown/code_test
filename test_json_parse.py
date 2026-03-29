@@ -191,26 +191,29 @@ def test_extracted_status():
     assert actual_status == expected_status
 
 
-
 def test_extract_roles_broad_structure():
     raw_json_line = """{"key":"liottaconsulting.com","type":"domain","link":"https://rdap.verisign.com/com/v1/domain/liottaconsulting.com","response":"HTTP/1.1 200 OK","status":200,"date":"20260324T175046Z","rdap":{"objectClassName":"domain","handle":"1873555856_DOMAIN_COM-VRSN","ldhName":"LIOTTACONSULTING.COM","links":[{"value":"https://rdap.verisign.com/com/v1/domain/LIOTTACONSULTING.COM","rel":"self","href":"https://rdap.verisign.com/com/v1/domain/LIOTTACONSULTING.COM","type":"application/rdap+json"},{"value":"https://rdap.squarespace.domains/domain/LIOTTACONSULTING.COM","rel":"related","href":"https://rdap.squarespace.domains/domain/LIOTTACONSULTING.COM","type":"application/rdap+json"}],"status":["client delete prohibited","client transfer prohibited"],"entities":[{"objectClassName":"entity","handle":"895","roles":["registrar"],"links":[{"href":"http://domains2.squarespace.com","type":"text/html","value":"https://rdap.squarespace.domains/","rel":"about"}],"publicIds":[{"type":"IANA Registrar ID","identifier":"895"}],"vcardArray":["vcard",[["version",{},"text","4.0"],["fn",{},"text","Squarespace Domains II LLC"]]],"entities":[{"objectClassName":"entity","roles":["abuse"],"vcardArray":["vcard",[["version",{},"text","4.0"],["fn",{},"text",""],["tel",{"type":"voice"},"uri","tel:+1.6466935324"],["email",{},"text","abuse-complaints@squarespace.com"]]]}]}],"events":[{"eventAction":"registration","eventDate":"2014-08-31T17:44:10Z"},{"eventAction":"expiration","eventDate":"2026-08-31T17:44:10Z"},{"eventAction":"last changed","eventDate":"2025-08-16T20:39:39Z"},{"eventAction":"last update of RDAP database","eventDate":"2026-03-24T17:50:38Z"}],"secureDNS":{"delegationSigned":true,"dsData":[{"keyTag":26006,"algorithm":8,"digestType":2,"digest":"8AAAD0E3FAAEFF38DCFE9C8ECB9194C9FFE9B421A767BB90093528B21B550154"}]},"nameservers":[{"objectClassName":"nameserver","ldhName":"NS-CLOUD-A1.GOOGLEDOMAINS.COM"},{"objectClassName":"nameserver","ldhName":"NS-CLOUD-A2.GOOGLEDOMAINS.COM"},{"objectClassName":"nameserver","ldhName":"NS-CLOUD-A3.GOOGLEDOMAINS.COM"},{"objectClassName":"nameserver","ldhName":"NS-CLOUD-A4.GOOGLEDOMAINS.COM"}],"rdapConformance":["rdap_level_0","icann_rdap_technical_implementation_guide_1","icann_rdap_response_profile_1"],"notices":[{"title":"Terms of Service","description":["Service subject to Terms of Use."],"links":[{"href":"https://www.verisign.com/domain-names/registration-data-access-protocol/terms-service/index.xhtml","type":"text/html","value":"https://rdap.verisign.com/com/v1/domain/liottaconsulting.com","rel":"terms-of-service"}]},{"title":"Status Codes","description":["For more information on domain status codes, please visit https://icann.org/epp"],"links":[{"href":"https://icann.org/epp","type":"text/html"}]},{"title":"RDDS Inaccuracy Complaint Form","description":["URL of the ICANN RDDS Inaccuracy Complaint Form: https://icann.org/wicf"],"links":[{"href":"https://icann.org/wicf","type":"text/html","value":"https://rdap.verisign.com/com/v1/domain/liottaconsulting.com","rel":"help"}]}]}}"""
-    
+
     json_as_object = json.loads(raw_json_line)
-    
-    extracted_roles = RDAPRecord._extracted_roles(json_as_object)    
-    
+
+    extracted_roles = RDAPRecord._extracted_roles(json_as_object)
+
     print("\n--- ACTUAL OUTPUT DICTIONARY ---")
     print(json.dumps(extracted_roles, indent=2))
-    
+
     # Structural Assertions
     assert "abuse" in extracted_roles, "The 'abuse' key is missing from the dictionary."
-    
+
     abuse_data = extracted_roles["abuse"]
-    
+
     assert "tel" in abuse_data, "The 'tel' key is missing from the abuse role."
-    assert isinstance(abuse_data["tel"], list), "The 'tel' value must be an array (list)."
+    assert isinstance(
+        abuse_data["tel"], list
+    ), "The 'tel' value must be an array (list)."
     assert len(abuse_data["tel"]) > 0, "The 'tel' array is empty."
-    
+
     assert "email" in abuse_data, "The 'email' key is missing from the abuse role."
-    assert isinstance(abuse_data["email"], list), "The 'email' value must be an array (list)."
+    assert isinstance(
+        abuse_data["email"], list
+    ), "The 'email' value must be an array (list)."
     assert len(abuse_data["email"]) > 0, "The 'email' array is empty."

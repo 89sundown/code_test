@@ -62,19 +62,14 @@ class RDAPRecord:
 
     @staticmethod
     def _extract_all_events(json_as_object: dict) -> dict:
-        events_dict = {
-            "reg": [],
-            "chng": [],
-            "exp": [],
-            "upd": []
-        }
+        events_dict = {"reg": [], "chng": [], "exp": [], "upd": []}
         for event in json_as_object.get("events", []):
             action = event.get("eventAction", "")
             raw_date = event.get("eventDate", "")
-            
+
             if not raw_date:
                 continue
-                
+
             if "registration" in action:
                 events_dict["reg"].append(raw_date)
             elif "last changed" in action:
@@ -83,15 +78,15 @@ class RDAPRecord:
                 events_dict["exp"].append(raw_date)
             elif "last update" in action:
                 events_dict["upd"].append(raw_date)
-                
+
         return events_dict
-    
+
     @staticmethod
     def _extracted_events_ns(json_as_object: dict) -> list:
         nameServers = []
         for ns in json_as_object.get("nameservers", []):
             ldh_name = ns.get("ldhName", "").lower()
-            if ldh_name: 
+            if ldh_name:
                 nameServers.append(ldh_name)
         return nameServers
 
@@ -106,19 +101,19 @@ class RDAPRecord:
                 if href:
                     relLinks.append(href)
         return relLinks
-    
+
     @staticmethod
     def _extracted_status(json_as_object: dict) -> list:
         rdap_dict = json_as_object.get("rdap", {})
         status = rdap_dict.get("status", [])
         return status
-    
+
     @staticmethod
     def _extracted_sDNS(json_as_object: dict) -> list:
         rdap_dict = json_as_object.get("rdap", {})
         secure_dns = rdap_dict.get("secureDNS", {})
         return secure_dns.get("delegationSigned", False)
-    
+
     @staticmethod
     def _extracted_roles(json_as_object: dict) -> dict:
         rdap_dict = json_as_object.get("rdap", {})
@@ -128,7 +123,6 @@ class RDAPRecord:
         entities = rdap_dict.get(rdap_entities[0]["entities"], [])
         return {}
 
-    
     @classmethod
     def construct_jsonl(cls, rawdct: dict):
         extracted_found = cls._check_if_found(rawdct)
@@ -153,7 +147,7 @@ class RDAPRecord:
             ns=extracted_ns,
             rel=extracted_rel,
             status=extracted_status,
-            sDNS=extracted_sdns
+            sDNS=extracted_sdns,
         )
 
 
@@ -177,4 +171,3 @@ def process_stream(input_stream):
 
 if __name__ == "__main__":
     final_output = process_stream(sys.stdin)
-
