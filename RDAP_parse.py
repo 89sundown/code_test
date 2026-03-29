@@ -84,9 +84,8 @@ class DomainParser:
         return relLinks
 
     def _parse_status(self, rdap_dict: dict) -> list:
-        rdap_dict = rdap_dict.get("rdap", {})
-        status = rdap_dict.get("status", [])
-        return status
+        return rdap_dict.get("status", [])
+
     
 class NameserverParser:
     def __init__(self, rdap_dict: dict) -> None:
