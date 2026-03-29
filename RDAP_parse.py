@@ -9,7 +9,6 @@ class RDAPEnvelope:
         self.rdap_payload = raw_json_line.get("rdap", {})
         self.has_rdap = bool(self.rdap_payload)
         self.dom = raw_json_line.get("key", "")
-        self.src = raw_json_line.get("link", "")
         self.date = self._parse_date(raw_json_line)
         self.http_status = raw_json_line.get("status")
         self.is_success = self.http_status == 200
@@ -36,6 +35,7 @@ class DomainParser:
             return
 
         self.sDNS = self._parse_sDNS(rdap_dict)
+        self.src = self._parse_src(rdap_dict)
         self.events = self._parse_events(rdap_dict)
         self.status = self._parse_status(rdap_dict)
 
@@ -91,6 +91,12 @@ class DomainParser:
     def _parse_status(self, rdap_dict: dict) -> list:
         return rdap_dict.get("status", [])
 
+    def _parse_src(self, rdap_dict: dict) -> str:
+        for link in rdap_dict.get("links", []):
+            if link.get("rel") == "self":
+                return link.get("href", "")
+        return ""
+
 
 class NameserverParser:
     def __init__(self, rdap_dict: dict) -> None:
@@ -106,6 +112,7 @@ class NameserverParser:
                 nameServers.append(ldh_name.lower())
 
         return nameServers
+
 
 class EntityParser:
     def __init__(self, rdap_dict: dict) -> None:
@@ -158,7 +165,7 @@ def main():
                 "found": rdap_envelope.has_rdap,
                 "dom": rdap_envelope.dom,
                 "date": rdap_envelope.date,
-                "src": rdap_envelope.src,
+                "src": raw_json_line.get("link", ""),
             }
 
             if not rdap_envelope.is_success or not rdap_envelope.has_rdap:
@@ -169,6 +176,9 @@ def main():
             domain_parser = DomainParser(rdap_payload)
             ns_parser = NameserverParser(rdap_payload)
             entity_parser = EntityParser(rdap_payload)
+
+            if domain_parser.src:
+                final_dict["src"] = domain_parser.src
 
             final_dict.update(domain_parser.events)
 
