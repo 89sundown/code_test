@@ -107,8 +107,6 @@ class NameserverParser:
 
         return nameServers
 
-
-
 class EntityParser:
     def __init__(self, rdap_dict: dict) -> None:
         self.roles = self._parse_entities(rdap_dict)
