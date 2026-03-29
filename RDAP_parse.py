@@ -116,26 +116,32 @@ class EntityParser:
         stack = rdap_dict.get("entities", []).copy()
 
         while stack:
+
             entity = stack.pop()
             roles_list = entity.get("roles", [""])
             role_string = roles_list[0] if roles_list else None
             vcardArray = entity.get("vcardArray", [])
-            
             if vcardArray and len(vcardArray) > 1:
                 if len(vcardArray[1]) > 2:
                     if role_string not in roles_dict:
                         roles_dict[role_string] = {}
                     
+
                     for prop in vcardArray[1][2:]:
                         
                         if len(prop) >= 4:
                             prop_name = prop[0]   
-                            prop_value = prop[3]  
-                        
-                            if prop_name not in roles_dict[role_string]:
-                                roles_dict[role_string][prop_name] = []
-                            roles_dict[role_string][prop_name].append(prop_value)
+                            prop_value = prop[3] 
 
+                            if prop_name == "email" or prop_name == "tel":
+                                
+                                if role_string not in roles_dict:
+                                    roles_dict[role_string] = {}
+                                
+                                if prop_name not in roles_dict[role_string]:
+                                    roles_dict[role_string][prop_name] = []
+                                
+                                roles_dict[role_string][prop_name].append(prop_value)
 
 
             nested_ent = entity.get("entities", [])
