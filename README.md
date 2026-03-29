@@ -21,7 +21,6 @@ https://datatracker.ietf.org/doc/html/rfc7095
 https://www.rfc-editor.org/rfc/rfc6350.html
 
 
-
 ```python
 
 ### THE FULL vCARD ARRAY
