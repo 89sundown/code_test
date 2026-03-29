@@ -38,9 +38,6 @@ def test_rdap_envelope_valid_payload():
     envelope = RDAPEnvelope(raw_payload)
 
     assert envelope.dom == "liottaconsulting.com"
-    assert (
-        envelope.src == "https://rdap.verisign.com/com/v1/domain/LIOTTACONSULTING.COM"
-    )
     assert envelope.date == "2026-03-24"
     assert envelope.http_status == 200
 
@@ -48,6 +45,22 @@ def test_rdap_envelope_valid_payload():
 
     assert envelope.has_rdap is True
     assert envelope.is_success is True
+
+
+def test_domain_parser_src_extraction():
+    rdap_payload = {
+        "objectClassName": "domain",
+        "links": [
+            {
+                "rel": "self",
+                "href": "https://rdap.verisign.com/com/v1/domain/LIOTTACONSULTING.COM"
+            }
+        ]
+    }
+    
+    parser = DomainParser(rdap_payload)
+    
+    assert parser.src == "https://rdap.verisign.com/com/v1/domain/LIOTTACONSULTING.COM"
 
 
 def test_rdap_envelope_missing_rdap():
