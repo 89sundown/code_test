@@ -4,7 +4,7 @@ from dateutil import parser
 
 
 class RDAPEnvelope:
-    def __init__(self, raw_json_line: dict):
+    def __init__(self, raw_json_line: dict)-> None:
         self.dom = raw_json_line.get("key", "")
         self.src = raw_json_line.get("link", "")
         self.date = self._parse_date(raw_json_line)
@@ -18,11 +18,14 @@ class RDAPEnvelope:
         raw_date = raw_json_line.get("date", "")
         if not raw_date:
             return ""
-        return parser.isoparse(raw_date).strftime("%Y-%m-%d")
+        try:
+            return parser.isoparse(raw_date).strftime("%Y-%m-%d")
+        except (ValueError, TypeError):
+            return raw_date
 
 
 class DomainParser:
-    def __init__(self, rdap_dict: dict):
+    def __init__(self, rdap_dict: dict) -> None:
         self.is_domain = rdap_dict.get("objectClassName") == "domain"
 
         if not self.is_domain:
@@ -45,7 +48,8 @@ class DomainParser:
         secure_dns = rdap_dict.get("secureDNS", {})
         return secure_dns.get("delegationSigned", False)
 
-    def _parse_events(self, rdap_dict: dict) -> dict:
+    def _parse_events(self, rdap_dict: dict)-> dict[str, list[str]]:
+
         events_dict = {"reg": [], "chng": [], "exp": [], "upd": []}
 
         for event in rdap_dict.get("events", []):
@@ -66,7 +70,7 @@ class DomainParser:
 
         return events_dict
 
-    def _parse_links(self, rdap_dict: dict) -> list:
+    def _parse_links(self, rdap_dict: dict) -> list[str]:
         relLinks = []
         links_list = rdap_dict.get("links", [])
 
@@ -80,12 +84,11 @@ class DomainParser:
 
 
 class NameserverParser:
-    def __init__(self, rawdct: dict):
-        self.rawdct = rawdct
+    def __init__(self, rdap_dict: dict) -> None:
+        self.nameservers = self._parse_nameservers(rdap_dict)
 
-    def parse(self) -> list:
+    def _parse_nameservers(self, rdap_dict: dict) -> list[str]:
         nameServers = []
-        rdap_dict = self.rawdct.get("rdap", {})
         ns_list = rdap_dict.get("nameservers", [])
 
         for ns_dict in ns_list:
@@ -95,24 +98,51 @@ class NameserverParser:
 
         return nameServers
 
-
 class EntityParser:
-    def __init__(self, entities_list: list):
-        self.entities_list = entities_list
+    def __init__(self, rdap_dict: dict) -> None:
+        self.roles = self._parse_entities(rdap_dict)
 
-    def parse(self) -> dict:
-        extracted_data = {"fn": [], "email": [], "tel": [], "adr": []}
-        if not self.entities_list:
-            return extracted_data
+    def _parse_entities(self, rdap_dict: dict) -> dict:
+        roles_dict = {"roles": {}}
+        stack = rdap_dict.get("entities", []).copy()
 
-        return extracted_data
+        while stack:
+            entity = stack.pop()
+            roles_list = entity.get("roles", [""])
+            role_string = roles_list[0] if roles_list else None
+            vcardArray = entity.get("vcardArray", [])
+            
+            if vcardArray and len(vcardArray) > 1:
+                if len(vcardArray[1]) > 2:
+                    if role_string not in roles_dict["roles"]:
+                        roles_dict["roles"][role_string] = {}
+                    
+                    for prop in vcardArray[1][2:]:
+                        
+                        if len(prop) >= 4:
+                            prop_name = prop[0]   
+                            prop_value = prop[3]  
+                        
+                            if prop_name not in roles_dict["roles"][role_string]:
+                                roles_dict["roles"][role_string][prop_name] = []
+                            roles_dict["roles"][role_string][prop_name].append(prop_value)
 
 
-def process_stream(input_stream):
+
+            nested_ent = entity.get("entities", [])
+            stack.extend(nested_ent)
+        return roles_dict
 
 
-    return "done"
+            
+
+  
 
 
-if __name__ == "__main__":
-    final_output = process_stream(sys.stdin)
+
+ 
+        
+        
+
+
+

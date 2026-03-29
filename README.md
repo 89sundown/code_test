@@ -4,6 +4,12 @@ Recursively parses the JSON text and translates every nested string/object into 
 https://docs.python.org/3/library/json.html#json.loads
 
 
+### class EntityParser:
+
+- extend handles iterables and will append the type inside the iterable to the stack
+  - `stack.extend(nested_ent)`
+
+
 ### Test commands 
 
 view the output of your main loop
@@ -11,14 +17,19 @@ view the output of your main loop
 
 
 ### RFC9083 JSON Responses for RDAP
-https://www.rfc-editor.org/rfc/rfc9083.html
+https://www.rfc-editor.org/rfc/rfc9083.html+
 
 - roles -- an array of strings, each signifying the relationship an object would have with its closest containing object (see Section 10.2.4 for a list of values)
 - entities -- an array of entity objects as defined by this section
 
+- Entity class includes nested children entites 
+  - https://rdap.rcode3.com/protocol/object_classes.html#entity-children
+
+
 ### RFC7095 & RFC6350 jCard and vCard standard
 https://datatracker.ietf.org/doc/html/rfc7095
 https://www.rfc-editor.org/rfc/rfc6350.html
+
 
 
 ```python
