@@ -156,7 +156,7 @@ def main():
             }
             
             if not rdap_envelope.is_success or not rdap_envelope.has_rdap:
-                print(json.dumps(final_dict))
+                print(json.dumps(final_dict, separators=(',', ':')))
                 continue
 
             rdap_payload = rdap_envelope.rdap_payload
@@ -184,7 +184,7 @@ def main():
             if not final_dict["rel"]:
                 del final_dict["rel"]
     
-            print(json.dumps(final_dict))
+            print(json.dumps(final_dict, separators=(',', ':')))
         
         except json.JSONDecodeError as e:
             print(f"JSONDecodeError: {e}", file=sys.stderr)
