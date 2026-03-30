@@ -81,6 +81,7 @@ name = "dev"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "pytest" },
     { name = "python-dateutil" },
 ]
 
@@ -93,7 +94,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "python-dateutil", specifier = ">=2.9.0.post0" }]
+requires-dist = [
+    { name = "pytest", specifier = ">=9.0.2" },
+    { name = "python-dateutil", specifier = ">=2.9.0.post0" },
+]
 
 [package.metadata.requires-dev]
 dev = [

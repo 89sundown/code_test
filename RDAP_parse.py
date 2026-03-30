@@ -32,6 +32,7 @@ class DomainParser:
             self.events = {}
             self.status = []
             self.rel = []
+            self.src = ""
             return
 
         self.sDNS = self._parse_sDNS(rdap_dict)
@@ -166,28 +167,27 @@ def main():
             raw_json_line = json.loads(line)
             rdap_envelope = RDAPEnvelope(raw_json_line)
 
-            if rdap_envelope.is_success and rdap_envelope.has_rdap:
-                rdap_payload = rdap_envelope.rdap_payload
-                domain_parser = DomainParser(rdap_payload)
-                ns_parser = NameserverParser(rdap_payload)
-                entity_parser = EntityParser(rdap_payload)
-            else:
-                domain_parser = None
-                ns_parser = None
-                entity_parser = None
-
             final_dict = {}
             final_dict["found"] = rdap_envelope.has_rdap
             final_dict["dom"] = rdap_envelope.dom
             final_dict["date"] = rdap_envelope.date
 
-            if domain_parser and domain_parser.src:
-                final_dict["src"] = domain_parser.src
-            else:
-                final_dict["src"] = raw_json_line.get("link", "")
 
-            if domain_parser:
+            if rdap_envelope.is_success and rdap_envelope.has_rdap:
+                rdap_payload = rdap_envelope.rdap_payload
+                domain_parser = DomainParser(rdap_payload)
+                ns_parser = NameserverParser(rdap_payload)
+                entity_parser = EntityParser(rdap_payload)
+
+                
+                final_dict["src"] = domain_parser.src or raw_json_line.get("link", "")
                 final_dict.update(domain_parser.events)
+
+                final_dict.setdefault("reg", [])
+                final_dict.setdefault("chng", [])
+                final_dict.setdefault("exp", [])
+                final_dict.setdefault("upd", [])
+
                 final_dict["ns"] = ns_parser.nameservers
 
                 if domain_parser.rel:
@@ -196,7 +196,9 @@ def main():
                 final_dict["status"] = domain_parser.status
                 final_dict["sDNS"] = domain_parser.sDNS
                 final_dict["roles"] = entity_parser.roles
+
             else:
+                final_dict["src"] = raw_json_line.get("link", "")
                 final_dict["reg"] = []
                 final_dict["chng"] = []
                 final_dict["exp"] = []
@@ -212,7 +214,3 @@ def main():
             print(f"JSONDecodeError: {e}", file=sys.stderr)
         except Exception as e:
             print(f"Processing Error: {e}", file=sys.stderr)
-
-
-if __name__ == "__main__":
-    main()

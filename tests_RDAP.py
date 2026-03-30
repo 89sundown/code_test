@@ -1,10 +1,13 @@
 import json
 import os
-from RDAP_parse import RDAPEnvelope, NameserverParser, DomainParser, EntityParser
+import io
+import pytest
+import RDAP_parse 
+from RDAP_parse import RDAPEnvelope, DomainParser, NameserverParser, EntityParser
 
 
 def test_nameserver_parser_from_file():
-    file_path = "test_jsonl.jsonl"
+    file_path = os.path.expanduser("~/dev/answers.20260324T184522Z.1774377922.730748177.c1c447f0-a02a-4209-8227-8f61afc60a14.jsonl")
 
     assert os.path.exists(file_path), f"Test file {file_path} not found."
 
@@ -12,11 +15,8 @@ def test_nameserver_parser_from_file():
         first_line = f.readline()
 
     json_as_object = json.loads(first_line)
-
     envelope = RDAPEnvelope(json_as_object)
-
     parser = NameserverParser(envelope.rdap_payload)
-
     result = parser.nameservers
 
     assert len(result) == 4
@@ -40,9 +40,7 @@ def test_rdap_envelope_valid_payload():
     assert envelope.dom == "liottaconsulting.com"
     assert envelope.date == "2026-03-24"
     assert envelope.http_status == 200
-
     assert envelope.rdap_payload == {"objectClassName": "domain"}
-
     assert envelope.has_rdap is True
     assert envelope.is_success is True
 
@@ -98,7 +96,7 @@ def test_rdap_envelope_empty_date():
 
 
 def test_entity_parser_interactive_debug():
-    file_path = "test_jsonl.jsonl"
+    file_path = os.path.expanduser("~/dev/answers.20260324T184522Z.1774377922.730748177.c1c447f0-a02a-4209-8227-8f61afc60a14.jsonl")
 
     assert os.path.exists(file_path), f"Test file {file_path} not found."
 
@@ -116,3 +114,76 @@ def test_entity_parser_interactive_debug():
             parser = EntityParser(envelope.rdap_payload)
 
             assert parser is not None
+
+
+
+def test_main_missing_rdap_output(monkeypatch, capsys):
+    input_dict = {
+        "key": "notfound.com",
+        "link": "https://rdap.example.com/domain/notfound.com",
+        "status": 404,
+        "date": "2026-03-24T12:00:00Z"
+    }
+    
+    input_jsonl = json.dumps(input_dict) + "\n"
+    monkeypatch.setattr("sys.stdin", io.StringIO(input_jsonl))
+
+    RDAP_parse.main()
+
+    captured = capsys.readouterr()
+    output_lines = [line for line in captured.out.split("\n") if line.strip()]
+    
+    assert len(output_lines) == 1
+    output = json.loads(output_lines[0])
+
+    assert output["found"] is False
+    assert output["dom"] == "notfound.com"
+    assert output["src"] == "https://rdap.example.com/domain/notfound.com"
+    assert output["reg"] == []
+    assert output["ns"] == []
+    assert output["roles"] == {}
+    assert "rel" not in output 
+
+    expected_keys = [
+        "found", "dom", "date", "src", "reg", "chng", 
+        "exp", "upd", "ns", "status", "sDNS", "roles"
+    ]
+    assert list(output.keys()) == expected_keys
+
+
+def test_main_partial_rdap_data_output(monkeypatch, capsys):
+    input_dict = {
+        "key": "partial.com",
+        "link": "https://rdap.example.com/domain/partial.com",
+        "status": 200,
+        "date": "2026-03-24T12:00:00Z",
+        "rdap": {
+            "objectClassName": "domain"
+        }
+    }
+    
+    input_jsonl = json.dumps(input_dict) + "\n"
+    monkeypatch.setattr("sys.stdin", io.StringIO(input_jsonl))
+
+    RDAP_parse.main()
+
+    captured = capsys.readouterr()
+    output_lines = [line for line in captured.out.split("\n") if line.strip()]
+    
+    assert len(output_lines) == 1
+    output = json.loads(output_lines[0])
+
+    assert output["found"] is True
+    assert output["dom"] == "partial.com"
+    assert output["src"] == "https://rdap.example.com/domain/partial.com" 
+    assert output["exp"] == []
+    assert output["ns"] == []
+    assert output["sDNS"] is False
+    assert output["roles"] == {}
+    assert "rel" not in output
+
+    expected_keys = [
+        "found", "dom", "date", "src", "reg", "chng", 
+        "exp", "upd", "ns", "status", "sDNS", "roles"
+    ]
+    assert list(output.keys()) == expected_keys
