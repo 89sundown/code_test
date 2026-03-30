@@ -127,7 +127,7 @@ class EntityParser:
 
         while stack:
             entity = stack.pop()
-            
+
             nested_ent = entity.get("entities", [])
             stack.extend(nested_ent)
 
@@ -180,7 +180,7 @@ def main():
             final_dict["found"] = rdap_envelope.has_rdap
             final_dict["dom"] = rdap_envelope.dom
             final_dict["date"] = rdap_envelope.date
-            
+
             if domain_parser and domain_parser.src:
                 final_dict["src"] = domain_parser.src
             else:
@@ -189,10 +189,10 @@ def main():
             if domain_parser:
                 final_dict.update(domain_parser.events)
                 final_dict["ns"] = ns_parser.nameservers
-                
+
                 if domain_parser.rel:
                     final_dict["rel"] = domain_parser.rel
-                    
+
                 final_dict["status"] = domain_parser.status
                 final_dict["sDNS"] = domain_parser.sDNS
                 final_dict["roles"] = entity_parser.roles
