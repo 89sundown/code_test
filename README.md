@@ -73,7 +73,7 @@
 
 ### main() Execution Loop
 - Takes a single line of jsonl as input and then builds the required output with some built in safety checks.
-- Reads each line from `sys.stdin`to accept piped input, and prints directly to stdout.
+- Reads each line from `sys.stdin` to accept piped input, and prints directly to stdout.
 - The `src` attribute falls back to the top-level envelope `link` if the RDAP payload is missing or corrupted.
 - Designed to always output the same set of keys specified in the challenge.md document. 
 - Implements try/except blocks to catch and log `json.JSONDecodeError` to `sys.stderr` to prevent errors from outputting to stdout.
