@@ -143,7 +143,6 @@ class EntityParser:
                     if len(prop) >= 4:
                         prop_name = prop[0]
                         prop_value = prop[3]
-
                         if prop_name in ("email", "tel"):
                             for role_string in roles_list:
                                 if role_string not in roles_dict:

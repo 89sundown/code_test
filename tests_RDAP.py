@@ -93,7 +93,11 @@ def test_rdap_envelope_empty_date():
     assert envelope.date == ""
 
 
+### only used for iterative debugging
+### uv run pytest tests_RDAP.py::test_entity_parser_interactive_debug -s
+### insert breakpoint() into the function 
 def test_entity_parser_interactive_debug():
+    
     file_path = os.path.expanduser("~/dev/answers.20260324T184522Z.1774377922.730748177.c1c447f0-a02a-4209-8227-8f61afc60a14.jsonl")
 
     with open(file_path, "r") as f:
@@ -110,3 +114,93 @@ def test_entity_parser_interactive_debug():
             parser = EntityParser(envelope.rdap_payload)
 
             assert parser is not None
+
+def test_main_execution_loop_else_block():
+
+    mock_input_dict = {
+        "key": "failed-domain.com",
+        "link": "https://rdap.example.com/domain/failed-domain.com",
+        "status": 404,
+        "date": "2026-03-30T17:50:46Z",
+        "rdap": {"error": "Domain not found"}
+    }
+    mock_input_str = json.dumps(mock_input_dict) + "\n"
+
+    import sys
+    original_stdin = sys.stdin
+    original_stdout = sys.stdout
+
+    sys.stdin = io.StringIO(mock_input_str)
+    sys.stdout = io.StringIO()
+
+    try:
+        RDAP_parse.main()
+        
+        printed_output = sys.stdout.getvalue().strip()
+        
+        print(f"\nRAW OUTPUT:\n{printed_output}\n", file=original_stdout)
+        
+        output_dict = json.loads(printed_output)
+
+        assert output_dict["found"] is True 
+        assert output_dict["dom"] == "failed-domain.com"
+        assert output_dict["date"] == "2026-03-30"
+        assert output_dict["src"] == "https://rdap.example.com/domain/failed-domain.com"
+        assert output_dict["reg"] == []
+        assert output_dict["chng"] == []
+        assert output_dict["exp"] == []
+        assert output_dict["upd"] == []
+        assert output_dict["ns"] == []
+        assert output_dict["status"] == []
+        assert output_dict["sDNS"] is False
+        assert output_dict["roles"] == {}
+
+    finally:
+        sys.stdin = original_stdin
+        sys.stdout = original_stdout
+
+
+def test_main_execution_loop_no_rdap_no_link():
+    """
+    Tests the main() function's else block when the payload is missing 
+    both the 'rdap' payload and the top-level 'link' attribute.
+    """
+    mock_input_dict = {
+        "key": "missing-data.com",
+        "status": 200,
+        "date": "2026-03-30T17:50:46Z"
+    }
+    mock_input_str = json.dumps(mock_input_dict) + "\n"
+
+    import sys
+    import io
+    original_stdin = sys.stdin
+    original_stdout = sys.stdout
+
+    sys.stdin = io.StringIO(mock_input_str)
+    sys.stdout = io.StringIO()
+
+    try:
+        RDAP_parse.main()
+        
+        printed_output = sys.stdout.getvalue().strip()
+        print(f"\nRAW OUTPUT NO RDAP/LINK:\n{printed_output}\n", file=original_stdout)
+        
+        output_dict = json.loads(printed_output)
+
+        assert output_dict["found"] is False 
+        assert output_dict["dom"] == "missing-data.com"
+        assert output_dict["date"] == "2026-03-30"
+        assert output_dict["src"] == "" 
+        assert output_dict["reg"] == []
+        assert output_dict["chng"] == []
+        assert output_dict["exp"] == []
+        assert output_dict["upd"] == []
+        assert output_dict["ns"] == []
+        assert output_dict["status"] == []
+        assert output_dict["sDNS"] is False
+        assert output_dict["roles"] == {}
+
+    finally:
+        sys.stdin = original_stdin
+        sys.stdout = original_stdout

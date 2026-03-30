@@ -13,6 +13,9 @@
 ### Building the executable
 `uv run pyinstaller --onefile RDAP_parse.py`
 
+### Tests
+`uv run pytest tests_RDAP.y`
+
 ### Dependencies
 
 - Package Manager
@@ -37,6 +40,9 @@
 ## Notes on Class / Functions
 - parse a line of .jsonl and translates every nested string/object into its corresponding Python datatype.
   - https://docs.python.org/3/library/json.html#json.loads
+
+- serializes a Python object into a JSON formatted string and used `separators=(",", ":")`, to eliminate whitespace.
+ - https://docs.python.org/3/library/json.html#json.dumps
 
 - dateutil in python 3.10 cannot handle automatic iso conversion 
   - https://docs.python.org/3/library/datetime.html#datetime.date.fromisoformat
