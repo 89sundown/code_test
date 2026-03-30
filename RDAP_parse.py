@@ -166,35 +166,45 @@ def main():
             raw_json_line = json.loads(line)
             rdap_envelope = RDAPEnvelope(raw_json_line)
 
-            final_dict = {
-                "found": rdap_envelope.has_rdap,
-                "dom": rdap_envelope.dom,
-                "date": rdap_envelope.date,
-                "src": raw_json_line.get("link", ""),
-            }
+            if rdap_envelope.is_success and rdap_envelope.has_rdap:
+                rdap_payload = rdap_envelope.rdap_payload
+                domain_parser = DomainParser(rdap_payload)
+                ns_parser = NameserverParser(rdap_payload)
+                entity_parser = EntityParser(rdap_payload)
+            else:
+                domain_parser = None
+                ns_parser = None
+                entity_parser = None
 
-            if not rdap_envelope.is_success or not rdap_envelope.has_rdap:
-                print(json.dumps(final_dict, separators=(",", ":")))
-                continue
-
-            rdap_payload = rdap_envelope.rdap_payload
-            domain_parser = DomainParser(rdap_payload)
-            ns_parser = NameserverParser(rdap_payload)
-            entity_parser = EntityParser(rdap_payload)
-
-            if domain_parser.src:
+            final_dict = {}
+            final_dict["found"] = rdap_envelope.has_rdap
+            final_dict["dom"] = rdap_envelope.dom
+            final_dict["date"] = rdap_envelope.date
+            
+            if domain_parser and domain_parser.src:
                 final_dict["src"] = domain_parser.src
+            else:
+                final_dict["src"] = raw_json_line.get("link", "")
 
-            final_dict.update(domain_parser.events)
-
-            final_dict["ns"] = ns_parser.nameservers
-            final_dict["rel"] = domain_parser.rel
-            final_dict["status"] = domain_parser.status
-            final_dict["sDNS"] = domain_parser.sDNS
-            final_dict["roles"] = entity_parser.roles
-
-            if not final_dict["rel"]:
-                del final_dict["rel"]
+            if domain_parser:
+                final_dict.update(domain_parser.events)
+                final_dict["ns"] = ns_parser.nameservers
+                
+                if domain_parser.rel:
+                    final_dict["rel"] = domain_parser.rel
+                    
+                final_dict["status"] = domain_parser.status
+                final_dict["sDNS"] = domain_parser.sDNS
+                final_dict["roles"] = entity_parser.roles
+            else:
+                final_dict["reg"] = []
+                final_dict["chng"] = []
+                final_dict["exp"] = []
+                final_dict["upd"] = []
+                final_dict["ns"] = []
+                final_dict["status"] = []
+                final_dict["sDNS"] = False
+                final_dict["roles"] = {}
 
             print(json.dumps(final_dict, separators=(",", ":")))
 
