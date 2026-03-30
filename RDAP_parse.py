@@ -127,15 +127,21 @@ class EntityParser:
 
         while stack:
             entity = stack.pop()
+            
+            nested_ent = entity.get("entities", [])
+            stack.extend(nested_ent)
+
             roles_list = entity.get("roles", [])
             vcardArray = entity.get("vcardArray", [])
 
-            if vcardArray and len(vcardArray) > 1:
-                if len(vcardArray[1]) > 2:
-                    for prop in vcardArray[1][2:]:
-                        if len(prop) >= 4:
-                            prop_name = prop[0]
-                            prop_value = prop[3]
+            if not vcardArray or len(vcardArray) < 2:
+                continue
+
+            if len(vcardArray[1]) > 2:
+                for prop in vcardArray[1][2:]:
+                    if len(prop) >= 4:
+                        prop_name = prop[0]
+                        prop_value = prop[3]
 
                         if prop_name in ("email", "tel"):
                             for role_string in roles_list:
@@ -146,9 +152,6 @@ class EntityParser:
                                     roles_dict[role_string][prop_name] = []
 
                                 roles_dict[role_string][prop_name].append(prop_value)
-
-            nested_ent = entity.get("entities", [])
-            stack.extend(nested_ent)
 
         return roles_dict
 
