@@ -95,7 +95,7 @@ def test_rdap_envelope_empty_date():
 
 ### only used for iterative debugging
 ### uv run pytest tests_RDAP.py::test_entity_parser_interactive_debug -s
-### insert breakpoint() into the function 
+### insert breakpoint() into the function `_parse_entities()` inside EntityParser
 def test_entity_parser_interactive_debug():
     
     file_path = os.path.expanduser("~/dev/answers.20260324T184522Z.1774377922.730748177.c1c447f0-a02a-4209-8227-8f61afc60a14.jsonl")
