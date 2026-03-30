@@ -15,17 +15,19 @@
 
 ### Dependencies
 
+- 
+
 - Core Runtime:
   - python (>=3.10)
 
 - Main Dependencies:
   - python-dateutil
-  - pytest 
 
 - Development Dependencies:
   - black 
   - pyinstaller 
   - ruff 
+  - pytest 
 
 ## Notes on Class / Functions
 - parse a line of .jsonl and translates every nested string/object into its corresponding Python datatype.
@@ -39,11 +41,11 @@
 
 ### RDAPEnvelope
 - Isolated the envelope into its own class and added the status checker in case of an error on a RDAP call
-- `_parse_date()` uses the `dateutil.parse.isoparse` to handle ISO 8601 format translation
+- `_parse_date()` uses the `dateutil.parser.isoparse` to handle ISO 8601 format translation
 
 ### DomainParser
 - accepts rdap_dict
-- `_parse_links()`captures both the `value` and `href` urls into the list to match `.expected.jsonl`
+- `_parse_links()` captures both the `value` and `href` urls into the list to match `.expected.jsonl`
 - `_parse_src()` captures the `rel=self` link to match `.expected.jsonl`
 - `_parse_status()` extracts the single array from the domain data type and appends to output.
 - `_parse_sDNS()` extracts boolean based on delegationSigned in RDAP
@@ -60,10 +62,10 @@
 
 ### main() Execution Loop
 - Takes a single line of jsonl as input and then builds the required output with some built in safety checks.
-- Processes `sys.stdin` and prints directly to the terminal iteratively line-by-line to accept the pipe `|` 
+- Reads each line from `sys.stdin`to accept piped input, and prints directly to stdout.
 - The `src` attribute falls back to the top-level envelope `link` if the RDAP payload is missing or corrupted.
 - Designed to always output the same set of keys specified in the challenge.md document. 
-- Implements try/except blocks to catch and log `json.JSONDecodeError` to `sys.stderr` to prevent errors from outputting to stdout
+- Implements try/except blocks to catch and log `json.JSONDecodeError` to `sys.stderr` to prevent errors from outputting to stdout.
 
 
 ## RFC9083 / RFC7095 / RFC6350
