@@ -214,3 +214,7 @@ def main():
             print(f"JSONDecodeError: {e}", file=sys.stderr)
         except Exception as e:
             print(f"Processing Error: {e}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
