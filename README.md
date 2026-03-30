@@ -65,7 +65,7 @@
 ### NameserverParser
 - `_parse_nameservers()` parses ldhName for the nameservers list and uses `.lower()` to meet formatting requirements.
 
-### EntityParser:
+### EntityParser
 - `_parse_entities()` Uses a while loop and a stack instead of recursion to simplify debugging, increase readability, and decrease complexity.
   - `stack.extend(nested_ent)` uses `.extend()` which extracts each individual element from an iterable datatype and then pushes it onto a stack without being nested.
   - Parses the RFC 7095 vcardArray to extract email and tel properties.
