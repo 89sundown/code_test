@@ -3,8 +3,11 @@
 Recursively parses the JSON text and translates every nested string/object into its corresponding Python datatype.
 https://docs.python.org/3/library/json.html#json.loads
 
-Use built in fromiso format
+dateutil in python 3.10 cannot handle automatic iso conversion
 https://docs.python.org/3/library/datetime.html#datetime.date.fromisoformat
+
+used dateutil to automatically parse the ISO for more robust time handling 
+https://dateutil.readthedocs.io/en/stable/
 
 
 ### class EntityParser:
@@ -24,6 +27,7 @@ https://www.rfc-editor.org/rfc/rfc9083.html+
 
 
 ### RFC7095 & RFC6350 jCard and vCard standard
+
 https://datatracker.ietf.org/doc/html/rfc7095
 https://www.rfc-editor.org/rfc/rfc6350.html
 
