@@ -11,10 +11,10 @@
 `diff final_output_c1d02c2.txt answers.20260324T175046Z.1774374646.515197515.f9fdcde0-675a-4081-b955-c1d02c218331.expected.jsonl`
 
 ### Building the executable
-`uv run pyinstaller --onefile RDAP_parse.py`
+`uv run pyinstaller --onefile RDAP_parse.py` and the executable will be located in `~/dev/dist`
 
 ### Tests
-`uv run pytest tests_RDAP.y`
+`uv run pytest tests_RDAP.py`
 
 ### Dependencies
 
