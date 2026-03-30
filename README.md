@@ -32,7 +32,6 @@ https://datatracker.ietf.org/doc/html/rfc7095
 https://www.rfc-editor.org/rfc/rfc6350.html
 
 
-
 ```python
 
 ### THE FULL vCARD ARRAY
@@ -87,5 +86,13 @@ https://www.rfc-editor.org/rfc/rfc6350.html
 [ "tel",           { "type": ["work", "fax"] },          "uri",     "tel:+1.555.555.1234"                ]
 
 ```
+
+### Running the program
+`cat answers.20260324T175046Z.1774374646.515197515.f9fdcde0-675a-4081-b955-c1d02c218331.jsonl | ./RDAP_parse > final_output_c1d02c2.txt`
+`cat answers.20260324T184522Z.1774377922.730748177.c1c447f0-a02a-4209-8227-8f61afc60a14.jsonl | ./RDAP_parse > final_output_8f61a.txt`
+
+### check output 
+`diff final_output_8f61a.txt answers.20260324T184522Z.1774377922.730748177.c1c447f0-a02a-4209-8227-8f61afc60a14.expected.jsonl`
+`diff final_output_c1d02c2.txt answers.20260324T175046Z.1774374646.515197515.f9fdcde0-675a-4081-b955-c1d02c218331.expected.jsonl`
 
 
