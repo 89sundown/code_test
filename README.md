@@ -20,10 +20,8 @@
 
 - Package Manager
   - `uv`: install with `curl -LsSf https://astral.sh/uv/install.sh | sh`
-  - use `uv init` inside the project folder to start the project.
-  - After installing and running `uv init`, you can run `uv sync` in a cloned project to build the execution environment on a new system.
+  - Run `uv sync` inside the project directory to build the environment.
   - use `uv run <executable>` to run inside the project environment. 
-  - use `uv add <package>` to add packages
 
 - Core Runtime:
   - python (>=3.10)
