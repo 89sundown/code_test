@@ -1,27 +1,72 @@
+## RDAP_parse
+
 ### Running the program
-`cat answers.20260324T175046Z.1774374646.515197515.f9fdcde0-675a-4081-b955-c1d02c218331.jsonl | ./RDAP_parse > final_output_c1d02c2.txt`
 `cat answers.20260324T184522Z.1774377922.730748177.c1c447f0-a02a-4209-8227-8f61afc60a14.jsonl | ./RDAP_parse > final_output_8f61a.txt`
+
+`cat answers.20260324T175046Z.1774374646.515197515.f9fdcde0-675a-4081-b955-c1d02c218331.jsonl | ./RDAP_parse > final_output_c1d02c2.txt`
 
 ### checked output 
 `diff final_output_8f61a.txt answers.20260324T184522Z.1774377922.730748177.c1c447f0-a02a-4209-8227-8f61afc60a14.expected.jsonl`
+
 `diff final_output_c1d02c2.txt answers.20260324T175046Z.1774374646.515197515.f9fdcde0-675a-4081-b955-c1d02c218331.expected.jsonl`
 
+### Building the executable
+`uv run pyinstaller --onefile RDAP_parse.py`
 
-### Notes on funtions
-Recursively parses the JSON text and translates every nested string/object into its corresponding Python datatype.
-https://docs.python.org/3/library/json.html#json.loads
+### Dependencies
 
-dateutil in python 3.10 cannot handle automatic iso conversion
-https://docs.python.org/3/library/datetime.html#datetime.date.fromisoformat
+- Core Runtime:
+  - python (>=3.10)
 
-used dateutil to automatically parse the ISO for more robust time handling 
-https://dateutil.readthedocs.io/en/stable/
+- Main Dependencies:
+  - python-dateutil
+  - pytest 
 
+- Development Dependencies:
+  - black 
+  - pyinstaller 
+  - ruff 
+
+## Notes on Class / Functions
+- parse a line of .jsonl and translates every nested string/object into its corresponding Python datatype.
+  - https://docs.python.org/3/library/json.html#json.loads
+
+- dateutil in python 3.10 cannot handle automatic iso conversion 
+  - https://docs.python.org/3/library/datetime.html#datetime.date.fromisoformat
+
+- used dateutil to automatically parse the ISO for more robust time handling 
+  - https://dateutil.readthedocs.io/en/stable/
+
+### RDAPEnvelope
+- Isolated the envelope into its own class and added the status checker in case of an error on a RDAP call
+- `_parse_date()` uses the `dateutil.parse.isoparse` to handle ISO 8601 format translation
+
+### DomainParser
+- accepts rdap_dict
+- `_parse_links()`captures both the `value` and `href` urls into the list to match `.expected.jsonl`
+- `_parse_src()` captures the `rel=self` link to match `.expected.jsonl`
+- `_parse_status()` extracts the single array from the domain data type and appends to output.
+- `_parse_sDNS()` extracts boolean based on delegationSigned in RDAP
+- `_parse_events()` iterates through the events array, and maps eventAction strings to keys reg, chng, exp, upd. 
+
+### NameserverParser
+- `_parse_nameservers()` parses ldhName for the nameservers list and uses `.lower()` to meet formatting requirements.
 
 ### class EntityParser:
-- extend handles iterables and will append the type inside the iterable to the stack
-  - `stack.extend(nested_ent)`
+- `_parse_entities()` Uses a while loop and a stack instead of recursion to simplify debugging, increase readability, and decrease complexity.
+  - `stack.extend(nested_ent)` uses `.extend()` which extracts each individual element from an iterable datatype and then pushes it onto a stack without being nested.
+  - Parses the RFC 7095 vcardArray to extract email and tel properties.
+  - The loop logic for vcard parsing is hardcoded to match the vCard & jCard RFC. 
 
+### main() Execution Loop
+- Takes a single line of jsonl as input and then builds the required output with some built in safety checks.
+- Processes `sys.stdin` and prints directly to the terminal iteratively line-by-line to accept the pipe `|` 
+- The `src` attribute falls back to the top-level envelope `link` if the RDAP payload is missing or corrupted.
+- Designed to always output the same set of keys specified in the challenge.md document. 
+- Implements try/except blocks to catch and log `json.JSONDecodeError` to `sys.stderr` to prevent errors from outputting to stdout
+
+
+## RFC9083 / RFC7095 / RFC6350
 
 ### RFC9083 JSON Responses for RDAP
 https://www.rfc-editor.org/rfc/rfc9083.html+
@@ -33,8 +78,9 @@ https://www.rfc-editor.org/rfc/rfc9083.html+
   - https://rdap.rcode3.com/protocol/object_classes.html#entity-children
 
 
-### RFC7095 & RFC6350 jCard and vCard standard
+### RFC7095 & RFC6350 jCard and vCard documentation
 https://datatracker.ietf.org/doc/html/rfc7095
+
 https://www.rfc-editor.org/rfc/rfc6350.html
 
 ### Example template

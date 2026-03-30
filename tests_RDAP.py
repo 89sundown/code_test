@@ -9,8 +9,6 @@ from RDAP_parse import RDAPEnvelope, DomainParser, NameserverParser, EntityParse
 def test_nameserver_parser_from_file():
     file_path = os.path.expanduser("~/dev/answers.20260324T184522Z.1774377922.730748177.c1c447f0-a02a-4209-8227-8f61afc60a14.jsonl")
 
-    assert os.path.exists(file_path), f"Test file {file_path} not found."
-
     with open(file_path, "r") as f:
         first_line = f.readline()
 
@@ -97,8 +95,6 @@ def test_rdap_envelope_empty_date():
 
 def test_entity_parser_interactive_debug():
     file_path = os.path.expanduser("~/dev/answers.20260324T184522Z.1774377922.730748177.c1c447f0-a02a-4209-8227-8f61afc60a14.jsonl")
-
-    assert os.path.exists(file_path), f"Test file {file_path} not found."
 
     with open(file_path, "r") as f:
         for line in f:
